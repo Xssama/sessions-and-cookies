@@ -33,6 +33,7 @@
 
   /* Transitions */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --reveal-ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 *,
@@ -464,7 +465,7 @@ body {
 }
 
 .center-lead {
-  max-width: 820px;
+  max-width: 980px;
   margin-top: 10px;
 }
 
@@ -1058,8 +1059,8 @@ code {
 }
 
 .flow-node {
-  width: 245px;
-  padding: 26px 22px 24px;
+  width: 248px;
+  padding: 20px 18px 18px;
   border-radius: 26px;
   background: linear-gradient(180deg, rgba(16, 56, 44, 0.72) 0%, rgba(5, 23, 24, 0.9) 100%);
   border: 1.5px solid rgba(99, 168, 70, 0.4);
@@ -1082,8 +1083,8 @@ code {
 }
 
 .node-circle {
-  width: 72px;
-  height: 72px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   background: rgba(3, 20, 22, 0.55);
   border: 1.5px solid rgba(163, 224, 123, 0.45);
@@ -1091,16 +1092,16 @@ code {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 14px;
-  padding: 14px;
+  margin-bottom: 12px;
+  padding: 12px;
 }
 
 .flow-node h3 {
   font-family: var(--font-display);
-  font-size: 32px;
+  font-size: 29px;
   font-weight: 800;
   color: #ffffff;
-  line-height: 1;
+  line-height: 1.02;
 }
 
 .flow-node p {
@@ -2252,8 +2253,8 @@ kbd {
 .counter-group {
   display: flex;
   align-items: center;
-  gap: 14px;
-  min-width: 220px;
+  gap: 12px;
+  min-width: 240px;
 }
 
 .slide-counter {
@@ -2262,17 +2263,19 @@ kbd {
   font-weight: 600;
   color: #ffffff;
   letter-spacing: 0.06em;
+  white-space: nowrap;
 }
 
 .keyboard-tip {
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--text-dim);
+  white-space: nowrap;
 }
 
 .slide-dots {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .dot-btn {
@@ -2298,24 +2301,25 @@ kbd {
 .nav-buttons {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-width: 220px;
+  gap: 8px;
+  min-width: 240px;
   justify-content: flex-end;
 }
 
 .nav-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   height: 38px;
-  padding: 0 18px;
+  padding: 0 14px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   background: rgba(6, 28, 28, 0.78);
   color: #ffffff;
   font-family: var(--font-body);
-  font-size: 13.5px;
+  font-size: 12.5px;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
 }
@@ -2429,7 +2433,7 @@ button:focus-visible {
     gap: 12px;
   }
 
-  .cover-title { font-size: 68px; }
+  .cover-title { font-size: 62px; }
   .cover-subtitle { font-size: 18px; margin-top: 12px; }
   .cover-illustration { max-width: 310px; }
 
@@ -2437,12 +2441,16 @@ button:focus-visible {
   .center-header .slide-title,
   .center-header.compact-head .slide-title,
   .slide-heading-row .slide-title,
-  .col-left .slide-title {
-    font-size: 40px;
+  .col-left .slide-title,
+  .slide-title-s2,
+  .slide-title-s9 {
+    font-size: 36px !important;
   }
 
-  .recap-title { font-size: 56px; }
-  .ty-title { font-size: 48px; }
+  .recap-title,
+  .recap-title-fr { font-size: 50px; }
+  .ty-title,
+  .ty-title-fr { font-size: 36px; }
 
   .slide-heading-row {
     flex-direction: column;
@@ -2459,15 +2467,25 @@ button:focus-visible {
   .big-question { text-align: left; }
   .q-text { font-size: 21px; }
 
-  .hero-flow-diagram {
+  .hero-flow-diagram,
+  .flow-step-pair {
     flex-direction: column;
     gap: 8px;
+    width: 100%;
   }
 
   .flow-node {
     width: 100%;
     padding: 16px;
-    transform: none !important;
+  }
+
+  .flow-node.node-accent {
+    transform: none;
+  }
+
+  .practice-card-mid.reveal-item,
+  .practice-card-mid.reveal-item.is-revealed {
+    transform: none;
   }
 
   .flow-connector {
@@ -2553,12 +2571,205 @@ button:focus-visible {
 
   .nav-buttons {
     min-width: auto;
+    gap: 6px;
   }
 
   .nav-btn {
     height: 36px;
-    padding: 0 14px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .nav-btn span {
+    max-width: 78px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* =====================================================================
+   PROGRESSIVE CONTENT REVEAL (PowerPoint-style step-by-step)
+   Elements keep their layout space so nothing jumps or overlaps.
+   ===================================================================== */
+
+.reveal-item {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(15px);
+  transition:
+    opacity 720ms var(--reveal-ease),
+    transform 720ms var(--reveal-ease),
+    filter 720ms var(--reveal-ease),
+    visibility 0s linear 720ms;
+  filter: blur(3px);
+}
+
+.reveal-item.is-revealed {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+  filter: blur(0);
+  transition:
+    opacity 720ms var(--reveal-ease),
+    transform 720ms var(--reveal-ease),
+    filter 720ms var(--reveal-ease),
+    visibility 0s linear 0s;
+}
+
+/* Preserve the lifted center card transform on Slide 06 when revealed */
+.practice-card-mid.reveal-item {
+  transform: translateY(9px);
+}
+
+.practice-card-mid.reveal-item.is-revealed {
+  transform: translateY(-6px);
+}
+
+/* Preserve scaled center node on Slide 04 */
+.flow-step-pair {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.reveal-group {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ba-after-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.reveal-group.is-revealed > *,
+.ba-after-group.is-revealed > *,
+.flow-node.reveal-item.is-revealed > .node-circle,
+.flow-node.reveal-item.is-revealed > h3,
+.flow-node.reveal-item.is-revealed > p,
+.flow-vertical-panel.is-revealed .vflow-step {
+  animation: reveal-detail-in 420ms var(--reveal-ease) both;
+}
+
+.reveal-group.is-revealed > :nth-child(2),
+.ba-after-group.is-revealed > :nth-child(2),
+.flow-node.reveal-item.is-revealed > h3,
+.flow-vertical-panel.is-revealed .vflow-step:nth-child(2) {
+  animation-delay: 90ms;
+}
+
+.flow-node.reveal-item.is-revealed > p,
+.flow-vertical-panel.is-revealed .vflow-step:nth-child(3) {
+  animation-delay: 180ms;
+}
+
+.flow-vertical-panel.is-revealed .vflow-step:nth-child(4) {
+  animation-delay: 270ms;
+}
+
+@keyframes reveal-detail-in {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+/* French heading length balancing (keeps exact two-tone aesthetic) */
+.cover-title-fr {
+  font-size: 118px;
+}
+
+.slide-title-s2 {
+  font-size: 46px !important;
+}
+
+.slide-title-s9 {
+  font-size: 52px !important;
+}
+
+.recap-title-fr {
+  font-size: 80px;
+}
+
+.ty-title-fr {
+  font-size: 46px;
+  line-height: 1.02;
+}
+
+/* Compact footer step indicator */
+.step-counter {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--green-lime);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(99, 168, 70, 0.14);
+  border: 1px solid rgba(133, 210, 99, 0.32);
+  white-space: nowrap;
+}
+
+.step-counter:empty {
+  display: none;
+}
+
+.label-short {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .cover-title,
+  .cover-title-fr {
+    font-size: 56px !important;
+  }
+
+  .recap-title,
+  .recap-title-fr {
+    font-size: 50px !important;
+  }
+
+  .ty-title,
+  .ty-title-fr {
+    font-size: 36px !important;
+  }
+
+  .counter-group {
+    min-width: auto;
+    gap: 8px;
+  }
+
+  .step-counter {
+    font-size: 11px;
+    padding: 2px 7px;
+  }
+
+  .nav-buttons {
+    min-width: auto;
+    gap: 6px;
+  }
+
+  .nav-btn {
+    height: 36px;
+    padding: 0 12px;
     font-size: 13px;
+  }
+
+  .nav-btn span.label-full {
+    display: none;
+    max-width: none;
+  }
+
+  .nav-btn span.label-short {
+    display: inline;
+    max-width: none;
   }
 }
 
@@ -2568,8 +2779,18 @@ button:focus-visible {
   .glow,
   .progress-bar-fill,
   .dot-btn,
-  .cover-illustration {
+  .cover-illustration,
+  .reveal-item {
     animation: none !important;
     transition: none !important;
+  }
+
+  .reveal-group.is-revealed > *,
+  .ba-after-group.is-revealed > *,
+  .flow-node.reveal-item.is-revealed > .node-circle,
+  .flow-node.reveal-item.is-revealed > h3,
+  .flow-node.reveal-item.is-revealed > p,
+  .flow-vertical-panel.is-revealed .vflow-step {
+    animation: none !important;
   }
 }

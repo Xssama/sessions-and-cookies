@@ -1,102 +1,85 @@
-# PHP Sessions & Cookies — Interactive Presentation
+# Sessions et Cookies en PHP — Présentation interactive
 
-A beginner-friendly, single-page interactive presentation website explaining **Sessions & Cookies in PHP**. Built with plain **HTML5**, **CSS3**, and **Vanilla JavaScript** — no frameworks, no build process, and no backend required.
+Présentation web interactive en français, pensée pour des débutants en PHP, expliquant les **Sessions et Cookies en PHP**. Réalisée en **HTML5**, **CSS3** et **JavaScript Vanilla**, sans framework, sans étape de compilation et sans backend.
 
-## Project Structure
+## Structure du projet
 
 ```text
 .
-├── index.html   # Single-page 10-slide presentation markup
-├── style.css    # Dark teal & emerald visual design + responsive layout
-├── script.js    # Navigation, keyboard shortcuts, swipe gestures & presenter notes
-└── README.md    # Usage and deployment guide
+├── index.html   # Présentation monopage (10 diapositives)
+├── style.css    # Thème sombre vert émeraude, animations progressives et responsive
+├── script.js    # Révélation progressive, navigation clavier/tactile et notes
+└── README.md    # Guide d'utilisation et de déploiement
 ```
 
-## Slides Included (10 Slides)
+## Diapositives (10 au total)
 
-1. **Cover** — Sessions & Cookies: How PHP remembers users between requests
-2. **The Problem** — HTTP is stateless
-3. **Meet Cookies** — Browser storage, flow diagram, and `setcookie()`
-4. **Meet Sessions** — Server storage, `PHPSESSID`, and data lookup diagram
-5. **What's the Difference?** — Side-by-side comparison of Cookies vs Sessions
-6. **Working with Sessions in PHP** — `session_start()` and `$_SESSION`
-7. **Working with Cookies in PHP** — `setcookie()`, `$_COOKIE`, and before/after browser view
-8. **Real-World Examples** — User login and shopping cart
-9. **Security Matters** — `HttpOnly`, `Secure`, `SameSite`, `session_regenerate_id(true)`, and `password_hash()`
-10. **Final Recap / Thank You** — Three key takeaways and Q&A
+1. **Couverture** — Sessions et Cookies : comment PHP mémorise les utilisateurs entre les requêtes
+2. **Le problème** — HTTP est sans état
+3. **Découvrons les Cookies** — Stockage navigateur, trajet et `setcookie()`
+4. **Découvrons les Sessions** — Stockage serveur, `PHPSESSID` et données de session
+5. **Quelle est la différence ?** — Comparaison Cookies vs Sessions
+6. **Utiliser les Sessions en PHP** — `session_start()` et `$_SESSION`
+7. **Utiliser les Cookies en PHP** — `setcookie()`, `$_COOKIE` et illustration Avant / Après
+8. **Cas concrets** — Connexion utilisateur et panier d'achat
+9. **Les bonnes pratiques de sécurité** — `HttpOnly`, `Secure`, `SameSite`, `session_regenerate_id(true)` et `password_hash()`
+10. **Récapitulatif / Merci** — Trois idées clés et questions
 
 ---
 
-## How to Run Locally
+## Lancer la présentation localement
 
-### Option 1 — Open Directly
-Double-click `index.html` to open it in any modern browser (Chrome, Edge, Firefox, Safari).
+### Option 1 — Ouvrir directement
+Double-cliquez sur `index.html` pour l'ouvrir dans votre navigateur (Chrome, Edge, Firefox, Safari).
 
-> **Note:** Google Fonts (`Barlow Condensed`, `Inter`, and `JetBrains Mono`) load when online. If offline, clean local fallback fonts are used automatically.
-
-### Option 2 — Local Development Server (Optional)
-Using Python:
-```bash
-python -m http.server 8000
-```
-Then visit `http://localhost:8000`.
-
-Or using VS Code: install the **Live Server** extension, right-click `index.html`, and click **Open with Live Server**.
+### Option 2 — Serveur local (facultatif)
+Avec Node.js ou l'extension **Live Server** de VS Code : clic droit sur `index.html` → **Open with Live Server**.
 
 ---
 
-## How to Navigate Between Slides
+## Navigation et révélation progressive
 
-| Action | Control |
+Chaque diapositive affiche d'abord son **titre** puis révèle son contenu **élément par élément**, sous le contrôle du présentateur.
+Les éléments apparaissent avec un léger fondu et mouvement vers le haut ; les schémas et groupes associés sont subtilement décalés. Les animations sont désactivées si l'option système de réduction des animations est activée.
+
+| Action | Commande |
 | --- | --- |
-| Next slide | Click **Next**, press `→`, press `Space`, or **swipe left** on mobile |
-| Previous slide | Click **Previous**, press `←`, press `Shift + Space`, or **swipe right** on mobile |
-| Jump to first slide | Press `Home` |
-| Jump to last slide | Press `End` |
-| Jump to any slide | Click the progress dots at the bottom center |
-| Toggle fullscreen | Click the fullscreen icon (top right) or press `F` |
+| Révéler l'élément suivant / diapositive suivante | Bouton **Diapositive suivante**, touche `→`, `Espace`, ou **balayage vers la gauche** sur mobile |
+| Masquer le dernier élément / diapositive précédente | Bouton **Diapositive précédente**, touche `←`, `Shift + Espace`, ou **balayage vers la droite** sur mobile |
+| Aller à la première diapositive | Touche `Début` (`Home`) |
+| Aller à la dernière diapositive | Touche `Fin` (`End`) |
+| Aller directement à une diapositive | Cliquer sur un point indicateur en bas |
+| Mode plein écran | Icône plein écran (en haut à droite) ou touche `F` |
 
 ---
 
-## How to Use Presenter Notes
+## Utiliser les notes du présentateur
 
-Presenter Notes stay hidden while presenting until you turn them on.
+Les notes restent masquées par défaut pendant la projection.
 
-- Click the **Presenter Notes** button in the top-right corner, **or**
-- Press **`N`** on your keyboard to toggle the notes drawer open or closed.
-- Press **`Esc`** (or click `×`) to close the notes drawer.
-
-Each slide includes three short cards: **What to say**, **Explain visual & code**, and **Presenter tip**.
+- Cliquez sur **Notes du présentateur** (en haut à droite), **ou**
+- Appuyez sur **`N`** pour afficher ou masquer le panneau.
+- Appuyez sur **`Échap`** (`Esc`) ou cliquez sur `×` pour le fermer.
 
 ---
 
-## How to Upload to GitHub
-
-1. Create a new empty repository on [GitHub](https://github.com/new) (for example: `php-sessions-cookies-deck`).
-2. Open a terminal inside this project folder and run:
+## Mettre en ligne sur GitHub
 
 ```bash
 git init
 git add index.html style.css script.js README.md
-git commit -m "Add PHP Sessions & Cookies interactive presentation"
+git commit -m "Présentation interactive PHP Sessions et Cookies en français"
 git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/php-sessions-cookies-deck.git
+git remote add origin https://github.com/VOTRE_UTILISATEUR/php-sessions-cookies.git
 git push -u origin main
 ```
 
-Replace `YOUR_USERNAME` with your GitHub username.
-
 ---
 
-## How to Deploy to Vercel
+## Déployer sur Vercel
 
-1. Sign in to [Vercel](https://vercel.com) with your GitHub account.
-2. Click **Add New… → Project**.
-3. Select your `php-sessions-cookies-deck` repository and click **Import**.
-4. Leave the default settings:
-   - **Framework Preset:** `Other`
-   - **Build Command:** *(leave empty)*
-   - **Output Directory:** *(leave empty / root)*
-5. Click **Deploy**.
-
-Within seconds, Vercel will give you a live HTTPS URL that you can open from any laptop, tablet, or projector! Every future `git push` to `main` automatically updates the presentation.
+1. Connectez-vous sur [Vercel](https://vercel.com) avec votre compte GitHub.
+2. Cliquez sur **Add New… → Project**.
+3. Importez votre dépôt GitHub.
+4. Laissez les paramètres par défaut (**Framework Preset** : `Other`, **Build Command** vide, **Output Directory** vide).
+5. Cliquez sur **Deploy**.

@@ -1,72 +1,73 @@
 /* =====================================================================
-   SESSIONS & COOKIES IN PHP — INTERACTIVE PRESENTATION LOGIC
-   Pure Vanilla JS · Zero Dependencies · Single-Page Slide Navigation
+   SESSIONS ET COOKIES EN PHP — LOGIQUE DE LA PRÉSENTATION INTERACTIVE
+   JavaScript Vanilla · Zéro dépendance · Révélation progressive par clic
    ===================================================================== */
 
 (function () {
   'use strict';
 
-  // ---- Presenter Notes (beginner-friendly spoken scripts) ----
+  // ---- Notes du présentateur (français simple et naturel) ----
   const SPEAKER_NOTES = [
     {
-      open: 'Welcome everyone! Today we are learning how websites remember who we are using Sessions and Cookies in PHP.',
-      explain: 'Point to the illustration: the Browser on the left holds small pieces of info (cookies), and the PHP Server on the right keeps session data safely.',
-      tip: 'Ask the class: "Have you noticed how a website stays logged in even after you click to another page? That is what we are explaining today."'
+      open: 'Bonjour à tous ! Aujourd\'hui nous allons voir comment un site web reconnaît ses utilisateurs grâce aux Sessions et aux Cookies en PHP.',
+      explain: 'Faites apparaître le sous-titre puis le schéma : le navigateur (à gauche) stocke de petites informations, et le serveur PHP (à droite) garde les données de session.',
+      tip: 'Posez la question à la classe : « Comment un site sait-il que vous êtes toujours connecté quand vous changez de page ? »'
     },
     {
-      open: 'Every time you open a page in a browser, it sends a brand-new HTTP request. HTTP is stateless — meaning it has no memory.',
-      explain: 'Walk through the 4 cards: you log in on login.php, then click dashboard.php. Because it is a new request, the server forgets you just logged in.',
-      tip: 'Pause on the question at the bottom: "How does the server recognize the user between requests?" Then advance to Slide 3.'
+      open: 'Chaque fois que vous ouvrez une page, le navigateur envoie une nouvelle requête HTTP. HTTP est sans état : il n\'a pas de mémoire.',
+      explain: 'Révélez les étapes une par une : connexion sur login.php, réponse du serveur, clic vers dashboard.php, puis nouvelle requête indépendante où le serveur ne vous reconnaît plus.',
+      tip: 'Faites une pause sur la question finale en bas avant de passer à la diapositive 3.'
     },
     {
-      open: 'Our first tool is a Cookie. Simply put, a cookie is a small note saved right inside the user\'s browser.',
-      explain: 'Follow steps 1–4 on the right: PHP sends a Set-Cookie header, the browser saves it, and automatically sends it back on future requests.',
-      tip: 'Point to the PHP line: explain "theme" is the name, "dark" is the value, time() + 3600 means 1 hour, and "/" means every page. Mention $_COOKIE appears on the NEXT request.'
+      open: 'Premier outil : le cookie. En termes simples, c\'est une petite note enregistrée directement dans le navigateur de l\'utilisateur.',
+      explain: 'Montrez d\'abord la définition et les exemples, puis chaque paramètre de setcookie() : nom ("theme"), valeur ("dark"), durée (time() + 3600 = 1 h) et portée ("/").',
+      tip: 'Insistez sur la remarque finale : $_COOKIE est disponible à la requête SUIVANTE, pas pendant la même exécution où setcookie() est appelé.'
     },
     {
-      open: 'Now meet Sessions. Instead of storing your data in the browser, PHP stores your data on the server.',
-      explain: 'Walk left-to-right across the diagram: Browser sends a small ID (PHPSESSID cookie) → PHP matches that ID → PHP opens the right user\'s Session Data.',
-      tip: 'Simple analogy: a session ID is like a coat-check ticket. You only hold the ticket number; the actual coat stays safely behind the counter.'
+      open: 'Deuxième outil : la session. Au lieu de stocker vos données dans le navigateur, PHP les garde en sécurité sur le serveur.',
+      explain: 'Révélez le schéma de gauche à droite : le navigateur envoie l\'identifiant PHPSESSID → le serveur PHP le reconnaît → PHP ouvre les données de session correspondantes.',
+      tip: 'Analogie simple : l\'ID de session est comme un ticket de vestiaire. Vous gardez juste le numéro ; votre manteau reste en sécurité derrière le comptoir.'
     },
     {
-      open: 'Let\'s compare Cookies and Sessions side by side so we never mix them up.',
-      explain: 'Highlight the center diagram: cookies live in the browser with their actual data. Sessions keep data on the server, while the browser usually carries the PHPSESSID cookie.',
-      tip: 'Important accuracy point: do NOT say sessions never use cookies — PHP usually uses a cookie to carry the session ID.'
+      open: 'Comparons maintenant les cookies et les sessions côte à côte pour ne jamais les confondre.',
+      explain: 'Faites apparaître la carte Cookie, puis la carte Session, puis le schéma central Navigateur vs Serveur et enfin la phrase à retenir.',
+      tip: 'Point important : ne dites jamais que les sessions n\'utilisent pas de cookies. PHP utilise très souvent le cookie PHPSESSID pour transporter l\'ID de session.'
     },
     {
-      open: 'Here is how easy it is to use a session in PHP — just 3 steps.',
-      explain: 'Step 1: call session_start() at the very top BEFORE any HTML. Step 2: save data inside $_SESSION. Step 3: echo or read it on any page after starting the session.',
-      tip: 'Remind beginners: $_SESSION is a superglobal associative array, so it works like key => value pairs (for example, \'username\' => \'Salma\').'
+      open: 'Voici comment utiliser une session en PHP en seulement 3 étapes très simples.',
+      explain: 'Étape 1 : session_start() tout en haut du fichier AVANT tout code HTML. Étape 2 : enregistrer une valeur dans $_SESSION. Étape 3 : la lire avec echo sur la même page ou une autre.',
+      tip: 'Rappelez que $_SESSION est une superglobale qui fonctionne comme un tableau associatif (clé => valeur).'
     },
     {
-      open: 'Now let\'s do the same thing for cookies — create one and read one.',
-      explain: 'Point to the Before/After visual on the right: on the first visit there is no cookie, so ?? gives us \'light\'. After Set-Cookie runs, the next visit automatically shows \'dark\'.',
-      tip: 'Emphasize again: setcookie() modifies HTTP response headers, so always call it before printing any HTML tags.'
+      open: 'Faisons la même chose avec les cookies : en créer un, puis lire sa valeur.',
+      explain: 'Pointez ensuite sur l\'illustration Avant / Après : à la première visite, l\'opérateur ?? renvoie \'light\' par défaut. Après Set-Cookie, la requête suivante affiche \'dark\'.',
+      tip: 'Répétez que setcookie() envoie un en-tête HTTP : il doit toujours être appelé avant d\'envoyer du HTML.'
     },
     {
-      open: 'Where will you actually use this in real projects? Two classic examples: login and shopping carts.',
-      explain: 'On User Login, we only save a small identifier like user_id = 15 in $_SESSION after verifying the password. On Shopping Cart, we can save an array of product IDs.',
-      tip: 'Mention that real online stores often copy the cart into a database so it survives even after the session ends or across different devices.'
+      open: 'Où utilise-t-on réellement les sessions et cookies ? Voici deux cas très classiques : la connexion et le panier d\'achat.',
+      explain: 'Pour la connexion, après vérification du mot de passe, on enregistre uniquement un identifiant comme user_id = 15 dans $_SESSION. Pour le panier, on stocke un tableau d\'ID de produits.',
+      tip: 'Précisez que les sites e-commerce enregistrent souvent le panier dans une base de données pour qu\'il soit conservé durablement.'
     },
     {
-      open: 'Because sessions and cookies handle user identity, a few basic security habits are super important.',
-      explain: 'Top row: HttpOnly hides cookies from JS, Secure requires HTTPS, SameSite helps prevent CSRF. Bottom row: regenerate the session ID right after login, and always hash passwords.',
-      tip: 'Be clear about card 5: password_hash() is an authentication practice for the database — not a session or cookie function. Read the warning banner out loud.'
+      open: 'Parce que les cookies et les sessions gèrent l\'identité de l\'utilisateur, quelques règles de sécurité sont indispensables.',
+      explain: 'Révélez les 5 cartes une à une : HttpOnly, Secure, SameSite, session_regenerate_id(true) après la connexion, puis password_hash().',
+      tip: 'Précisez bien que password_hash() concerne l\'authentification en base de données, et non les fonctions de session ou de cookie. Lisez la règle d\'or finale à voix haute.'
     },
     {
-      open: 'To wrap up, there are only three things you need to remember from today.',
-      explain: 'Read the three recap points slowly: (1) HTTP is stateless, (2) Cookies live in the browser, (3) Sessions live on the server with a session ID.',
-      tip: 'Thank your instructor and classmates, then smile and ask: "Any questions?"'
+      open: 'Pour conclure, il n\'y a que trois idées essentielles à retenir aujourd\'hui.',
+      explain: 'Faites apparaître les 3 points lentement : (1) HTTP est sans état, (2) les cookies sont stockés dans le navigateur, (3) les sessions sont stockées sur le serveur avec un ID.',
+      tip: 'Révélez la carte de remerciement finale et demandez : « Avez-vous des questions ? »'
     }
   ];
 
-  // ---- DOM Elements ----
+  // ---- Éléments du DOM ----
   const stage = document.getElementById('deckStage');
   const slides = Array.from(document.querySelectorAll('.slide'));
   const totalSlides = slides.length;
 
   const headerTopic = document.getElementById('headerTopic');
   const slideCounter = document.getElementById('slideCounter');
+  const stepCounter = document.getElementById('stepCounter');
   const progressBarFill = document.getElementById('progressBarFill');
   const slideDotsContainer = document.getElementById('slideDots');
 
@@ -83,51 +84,112 @@
   const fullscreenBtn = document.getElementById('fullscreenBtn');
 
   let currentIndex = 0;
+  let currentRevealStep = 0;
   let notesOpen = false;
   let dotButtons = [];
 
-  // ---- Helpers ----
+  // ---- Utilitaires ----
   function pad2(num) {
     return String(num).padStart(2, '0');
   }
 
-  // ---- Build Clickable Slide Progress Dots ----
+  /**
+   * Retourne les groupes de révélation d'une diapositive triés par ordre croissant.
+   * Plusieurs éléments partageant le même attribut data-reveal apparaissent ensemble.
+   * Sans attribut data-reveal, chaque .reveal-item constitue une étape dans l'ordre du DOM.
+   */
+  function getRevealGroups(slide) {
+    const items = Array.from(slide.querySelectorAll('.reveal-item'));
+    if (items.length === 0) return [];
+
+    const ordered = items.map((el, domIndex) => {
+      const attr = el.getAttribute('data-reveal');
+      const order = attr !== null && !Number.isNaN(Number(attr)) ? Number(attr) : domIndex + 1;
+      return { el, order };
+    });
+
+    const groupMap = new Map();
+    ordered.forEach(({ el, order }) => {
+      if (!groupMap.has(order)) {
+        groupMap.set(order, []);
+      }
+      groupMap.get(order).push(el);
+    });
+
+    return Array.from(groupMap.keys())
+      .sort((a, b) => a - b)
+      .map((key) => groupMap.get(key));
+  }
+
+  /**
+   * Applique exactement `stepCount` étapes révélées sur la diapositive indiquée.
+   */
+  function applyRevealState(slide, stepCount) {
+    const groups = getRevealGroups(slide);
+    const clamped = Math.max(0, Math.min(groups.length, stepCount));
+
+    groups.forEach((group, idx) => {
+      const visible = idx < clamped;
+      group.forEach((el) => {
+        el.classList.toggle('is-revealed', visible);
+      });
+    });
+
+    return { revealed: clamped, total: groups.length };
+  }
+
+  function updateStepUI() {
+    const slide = slides[currentIndex];
+    const groups = getRevealGroups(slide);
+    const totalSteps = groups.length;
+
+    if (totalSteps === 0) {
+      stepCounter.textContent = '';
+    } else {
+      stepCounter.textContent = `Étape ${currentRevealStep} / ${totalSteps}`;
+    }
+
+    // Désactiver uniquement tout au début (diapo 1, étape 0) ou tout à la fin (dernière diapo, tout révélé)
+    prevBtn.disabled = currentIndex === 0 && currentRevealStep === 0;
+    nextBtn.disabled = currentIndex === totalSlides - 1 && currentRevealStep >= totalSteps;
+  }
+
+  // ---- Indicateurs cliquables ----
   function buildDots() {
     slideDotsContainer.innerHTML = '';
     dotButtons = slides.map((slide, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'dot-btn';
-      btn.setAttribute('aria-label', `Go to slide ${idx + 1}: ${slide.dataset.topic || ''}`);
-      btn.addEventListener('click', () => goToSlide(idx));
+      btn.setAttribute('aria-label', `Aller à la diapositive ${idx + 1} : ${slide.dataset.topic || ''}`);
+      btn.addEventListener('click', () => goToSlide(idx, { reveal: 'start' }));
       slideDotsContainer.appendChild(btn);
       return btn;
     });
   }
 
-  // ---- Render Presenter Notes for Current Slide ----
+  // ---- Notes du présentateur ----
   function renderNotes() {
     const note = SPEAKER_NOTES[currentIndex];
     if (!note) return;
 
-    notesSlideTag.textContent = `Slide ${pad2(currentIndex + 1)} / ${pad2(totalSlides)}`;
+    notesSlideTag.textContent = `Diapositive ${pad2(currentIndex + 1)} / ${pad2(totalSlides)}`;
     notesBody.innerHTML = `
       <div class="note-say">
-        <strong>What to say</strong>
+        <strong>Ce qu&rsquo;il faut dire</strong>
         ${note.open}
       </div>
       <div class="note-say">
-        <strong>Explain visual &amp; code</strong>
+        <strong>Expliquer le schéma et le code</strong>
         ${note.explain}
       </div>
       <div class="note-say">
-        <strong>Presenter tip</strong>
+        <strong>Conseil de présentation</strong>
         ${note.tip}
       </div>
     `;
   }
 
-  // ---- Toggle Presenter Notes ----
   function setNotesOpen(open) {
     notesOpen = Boolean(open);
     notesPanel.hidden = !notesOpen;
@@ -137,10 +199,18 @@
     }
   }
 
-  // ---- Navigate to Specific Slide ----
-  function goToSlide(index, force) {
+  // ---- Aller à une diapositive précise ----
+  function goToSlide(index, options = {}) {
     const target = Math.max(0, Math.min(totalSlides - 1, index));
-    if (!force && target === currentIndex && slides[target].classList.contains('is-active')) {
+    const revealMode = options.reveal || 'start'; // 'start' (0) ou 'all' (tous visibles)
+    const force = Boolean(options.force);
+
+    const sameSlide = target === currentIndex && slides[target].classList.contains('is-active');
+    if (sameSlide && !force) {
+      const groups = getRevealGroups(slides[target]);
+      currentRevealStep = revealMode === 'all' ? groups.length : 0;
+      applyRevealState(slides[target], currentRevealStep);
+      updateStepUI();
       return;
     }
 
@@ -151,7 +221,6 @@
       if (idx === currentIndex) {
         slide.classList.add('is-active');
         slide.setAttribute('aria-hidden', 'false');
-        // Reset mobile scroll position if user scrolled on a small screen
         slide.scrollTop = 0;
       } else {
         if (idx < currentIndex) {
@@ -161,68 +230,83 @@
       }
     });
 
-    // Update ambient glow modifier on stage
-    stage.setAttribute('data-active-slide', String(currentIndex + 1));
+    // Réinitialiser la progression de révélation sur la diapositive ouverte
+    const groups = getRevealGroups(slides[currentIndex]);
+    currentRevealStep = revealMode === 'all' ? groups.length : 0;
+    applyRevealState(slides[currentIndex], currentRevealStep);
 
-    // Update header topic
+    // Mettre à jour l'ambiance lumineuse, le titre, le compteur et la barre
+    stage.setAttribute('data-active-slide', String(currentIndex + 1));
     headerTopic.textContent = slides[currentIndex].dataset.topic || '';
 
-    // Update counter & progress bar
     slideCounter.textContent = `${pad2(currentIndex + 1)} / ${pad2(totalSlides)}`;
     const pct = ((currentIndex + 1) / totalSlides) * 100;
     progressBarFill.style.width = `${pct}%`;
 
-    // Update indicator dots
     dotButtons.forEach((btn, idx) => {
       btn.classList.toggle('is-active', idx === currentIndex);
       btn.setAttribute('aria-current', idx === currentIndex ? 'step' : 'false');
     });
 
-    // Update button disabled states
-    prevBtn.disabled = currentIndex === 0;
-    nextBtn.disabled = currentIndex === totalSlides - 1;
+    updateStepUI();
 
-    // Update notes content if open
     if (notesOpen) {
       renderNotes();
     }
 
-    // Save current slide in URL hash without reloading or cluttering history
     if (window.history && window.history.replaceState) {
-      window.history.replaceState(null, '', `#slide-${currentIndex + 1}`);
+      window.history.replaceState(null, '', `#diapositive-${currentIndex + 1}`);
     }
   }
 
-  function nextSlide() {
+  // ---- Avancer : révèle l'élément suivant, sinon diapositive suivante ----
+  function stepForward() {
+    const slide = slides[currentIndex];
+    const groups = getRevealGroups(slide);
+
+    if (currentRevealStep < groups.length) {
+      currentRevealStep += 1;
+      applyRevealState(slide, currentRevealStep);
+      updateStepUI();
+      return;
+    }
+
     if (currentIndex < totalSlides - 1) {
-      goToSlide(currentIndex + 1);
+      goToSlide(currentIndex + 1, { reveal: 'start' });
     }
   }
 
-  function prevSlide() {
+  // ---- Reculer : masque le dernier élément révélé, sinon diapositive précédente (entièrement révélée) ----
+  function stepBackward() {
+    const slide = slides[currentIndex];
+
+    if (currentRevealStep > 0) {
+      currentRevealStep -= 1;
+      applyRevealState(slide, currentRevealStep);
+      updateStepUI();
+      return;
+    }
+
     if (currentIndex > 0) {
-      goToSlide(currentIndex - 1);
+      goToSlide(currentIndex - 1, { reveal: 'all' });
     }
   }
 
-  // ---- Responsive 16:9 Stage Scaling (Desktop / Laptop / Projector) ----
+  // ---- Mise à l'échelle 16:9 (PC / projecteur) ----
   function scaleStage() {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
 
-    // Mobile portrait / narrow screens use native fluid CSS layout
     if (vw < 768) {
       stage.style.transform = 'none';
       return;
     }
 
-    const scaleX = vw / 1280;
-    const scaleY = vh / 720;
-    const scale = Math.min(scaleX, scaleY);
+    const scale = Math.min(vw / 1280, vh / 720);
     stage.style.transform = `scale(${scale})`;
   }
 
-  // ---- Fullscreen Toggle ----
+  // ---- Mode plein écran ----
   function toggleFullscreen() {
     const doc = document;
     const root = document.documentElement;
@@ -240,7 +324,7 @@
     fullscreenBtn.classList.toggle('is-fs', Boolean(document.fullscreenElement));
   }
 
-  // ---- Keyboard Navigation ----
+  // ---- Navigation clavier ----
   function onKeyDown(e) {
     const target = e.target;
     const isFormEl = target && target.closest && target.closest('input, textarea, select, [contenteditable="true"]');
@@ -251,30 +335,29 @@
     switch (e.key) {
       case 'ArrowRight':
         e.preventDefault();
-        nextSlide();
+        stepForward();
         break;
       case 'ArrowLeft':
         e.preventDefault();
-        prevSlide();
+        stepBackward();
         break;
       case ' ':
       case 'Spacebar':
-        // Do not hijack Spacebar when activating a focused button or link
         if (isInteractiveEl) return;
         e.preventDefault();
         if (e.shiftKey) {
-          prevSlide();
+          stepBackward();
         } else {
-          nextSlide();
+          stepForward();
         }
         break;
       case 'Home':
         e.preventDefault();
-        goToSlide(0);
+        goToSlide(0, { reveal: 'start' });
         break;
       case 'End':
         e.preventDefault();
-        goToSlide(totalSlides - 1);
+        goToSlide(totalSlides - 1, { reveal: 'start' });
         break;
       case 'n':
       case 'N':
@@ -299,14 +382,13 @@
     }
   }
 
-  // ---- Touch Swipe Navigation (Mobile / Tablets) ----
+  // ---- Navigation tactile (balayage gauche / droite) ----
   let touchStartX = 0;
   let touchStartY = 0;
   let touchTracking = false;
 
   function onTouchStart(e) {
     if (e.touches.length !== 1) return;
-    // Ignore swipes starting inside horizontally scrolling code blocks
     if (e.target && e.target.closest && e.target.closest('pre, .notes-panel')) {
       touchTracking = false;
       return;
@@ -324,34 +406,33 @@
     const dy = e.changedTouches[0].clientY - touchStartY;
     const minSwipe = 48;
 
-    // Trigger only when horizontal movement dominates vertical scroll
     if (Math.abs(dx) >= minSwipe && Math.abs(dx) > Math.abs(dy) * 1.4) {
       if (dx < 0) {
-        nextSlide();
+        stepForward();
       } else {
-        prevSlide();
+        stepBackward();
       }
     }
   }
 
-  // ---- Read Optional Slide Hash on Load ----
+  // ---- Lecture éventuelle du numéro de diapositive dans l'URL ----
   function getInitialSlideIndex() {
-    const match = window.location.hash.match(/^#slide-(\d+)$/);
+    const match = window.location.hash.match(/^#(?:diapositive|slide)-(\d+)$/);
     if (!match) return 0;
     const num = parseInt(match[1], 10);
     if (Number.isNaN(num)) return 0;
     return Math.max(0, Math.min(totalSlides - 1, num - 1));
   }
 
-  // ---- Initialize ----
+  // ---- Initialisation ----
   function init() {
     buildDots();
     scaleStage();
 
-    prevBtn.addEventListener('click', prevSlide);
-    nextBtn.addEventListener('click', nextSlide);
+    prevBtn.addEventListener('click', stepBackward);
+    nextBtn.addEventListener('click', stepForward);
     if (restartBtn) {
-      restartBtn.addEventListener('click', () => goToSlide(0));
+      restartBtn.addEventListener('click', () => goToSlide(0, { reveal: 'start' }));
     }
 
     notesToggleBtn.addEventListener('click', () => setNotesOpen(!notesOpen));
@@ -366,7 +447,7 @@
     stage.addEventListener('touchend', onTouchEnd, { passive: true });
 
     const startIndex = getInitialSlideIndex();
-    goToSlide(startIndex, true);
+    goToSlide(startIndex, { reveal: 'start', force: true });
     renderNotes();
   }
 
