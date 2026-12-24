@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sessions &amp; Cookies in PHP — Interactive Presentation</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23031416'/%3E%3Crect x='12' y='4' width='8' height='8' rx='1.5' transform='rotate(45 16 8)' fill='%2363A846'/%3E%3Crect x='18' y='12' width='8' height='8' rx='1.5' transform='rotate(45 22 16)' fill='%23FFFFFF'/%3E%3Crect x='12' y='20' width='8' height='8' rx='1.5' transform='rotate(45 16 24)' fill='%2312613C'/%3E%3C/svg%3E" />
+  <meta name="description" content="A beginner-friendly interactive presentation explaining HTTP statelessness, PHP sessions, cookies, real-world use cases, and security best practices." />
+
+  <!-- Google Fonts with graceful local fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Decorative Global Background Canvas (subtle glow + hex outlines) -->
+    <div class="stage-viewport" id="stageViewport">
+      <div class="deck-stage" id="deckStage" role="region" aria-roledescription="presentation" aria-label="PHP Sessions and Cookies Presentation">
+        <!-- Ambient Radial Glows (positioned dynamically per slide via CSS modifier) -->
+        <div class="ambient-layer" aria-hidden="true">
+          <div class="glow glow-a"></div>
+          <div class="glow glow-b"></div>
+          <div class="glow glow-c"></div>
+
+          <!-- Hexagon Honeycomb Cluster — Top Right / Top Left -->
+          <svg class="hex-cluster hex-top" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g stroke="#63A846" stroke-width="1" opacity="0.22">
+              <polygon points="60,20 90,37 90,71 60,88 30,71 30,37" />
+              <polygon points="120,20 150,37 150,71 120,88 90,71 90,37" />
+              <polygon points="180,20 210,37 210,71 180,88 150,71 150,37" />
+              <polygon points="90,71 120,88 120,122 90,139 60,122 60,88" />
+              <polygon points="150,71 180,88 180,122 150,139 120,122 120,88" />
+              <polygon points="210,71 240,88 240,122 210,139 180,122 180,88" opacity="0.7" />
+              <polygon points="270,37 300,54 300,88 270,105 240,88 240,54" opacity="0.55" />
+              <polygon points="240,122 270,139 270,173 240,190 210,173 210,139" opacity="0.4" />
+              <polygon points="120,122 150,139 150,173 120,190 90,173 90,139" opacity="0.45" />
+              <polygon points="300,88 330,105 330,139 300,156 270,139 270,105" opacity="0.35" />
+            </g>
+            <g fill="#63A846" opacity="0.28">
+              <circle cx="90" cy="37" r="2.2" />
+              <circle cx="150" cy="71" r="2.2" />
+              <circle cx="210" cy="139" r="2" />
+              <circle cx="120" cy="88" r="2" />
+            </g>
+          </svg>
+
+          <!-- Hexagon Honeycomb Cluster — Bottom -->
+          <svg class="hex-cluster hex-bottom" viewBox="0 0 360 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g stroke="#63A846" stroke-width="1" opacity="0.2">
+              <polygon points="60,110 90,127 90,161 60,178 30,161 30,127" />
+              <polygon points="120,110 150,127 150,161 120,178 90,161 90,127" />
+              <polygon points="180,110 210,127 210,161 180,178 150,161 150,127" opacity="0.6" />
+              <polygon points="90,59 120,76 120,110 90,127 60,110 60,76" opacity="0.7" />
+              <polygon points="150,59 180,76 180,110 150,127 120,110 120,76" opacity="0.5" />
+              <polygon points="240,127 270,144 270,178 240,195 210,178 210,144" opacity="0.35" />
+              <polygon points="30,59 60,76 60,110 30,127 0,110 0,76" opacity="0.45" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- Top Chrome Bar (echoes PDF header aesthetics, adapted for presentation use) -->
+        <header class="deck-header">
+          <div class="brand-mark">
+            <span class="diamond-logo" aria-hidden="true">
+              <span class="d-piece d-light"></span>
+              <span class="d-piece d-white"></span>
+              <span class="d-piece d-dark"></span>
+            </span>
+            <span class="brand-text">PHP Web Basics</span>
+          </div>
+
+          <div class="header-meta">
+            <span class="header-topic" id="headerTopic">Introduction</span>
+            <button
+              type="button"
+              class="header-pill-btn"
+              id="notesToggleBtn"
+              aria-expanded="false"
+              aria-controls="notesPanel"
+              title="Toggle Presenter Notes (Shortcut: N)"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="8" y1="13" x2="16" y2="13"></line>
+                <line x1="8" y1="17" x2="13" y2="17"></line>
+              </svg>
+              <span>Presenter Notes</span>
+            </button>
+            <button
+              type="button"
+              class="icon-btn header-fs-btn"
+              id="fullscreenBtn"
+              aria-label="Toggle fullscreen mode"
+              title="Toggle Fullscreen (Shortcut: F)"
+            >
+              <svg class="fs-enter" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <polyline points="9 21 3 21 3 15"></polyline>
+                <line x1="21" y1="3" x2="14" y2="10"></line>
+                <line x1="3" y1="21" x2="10" y2="14"></line>
+              </svg>
+              <svg class="fs-exit" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="4 14 10 14 10 20"></polyline>
+                <polyline points="20 10 14 10 14 4"></polyline>
+                <line x1="14" y1="10" x2="21" y2="3"></line>
+                <line x1="3" y1="21" x2="10" y2="14"></line>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Slides Container -->
+        <main class="slides-track" id="slidesTrack">
+
+          <!-- =========================================================
+               SLIDE 01 — COVER
+               ========================================================= -->
+          <section class="slide is-active" data-slide="1" data-topic="Overview" aria-label="Slide 1: Sessions and Cookies Cover">
+            <span class="deco-crosses pos-cover-cross" aria-hidden="true">&times; &times; &times; &times;</span>
+            <span class="deco-dots pos-cover-dots" aria-hidden="true"></span>
+
+            <div class="cover-layout">
+              <div class="cover-left">
+                <div class="eyebrow-row">
+                  <span class="eyebrow-tag">PHP / WEB DEVELOPMENT BASICS</span>
+                </div>
+
+                <h1 class="cover-title">
+                  <span class="title-green">SESSIONS</span>
+                  <span class="title-white">&amp; COOKIES</span>
+                </h1>
+
+                <p class="cover-subtitle">How PHP remembers users between requests.</p>
+
+                <div class="cover-meta-row">
+                  <span class="pill-badge">Week 1 &middot; Beginner Guide</span>
+                  <div class="cover-deck-id">
+                    <span class="id-globe" aria-hidden="true">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="2" y1="12" x2="22" y2="12"></line>
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                      </svg>
+                    </span>
+                    <span>Interactive Classroom Deck &middot; 10 Slides</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="cover-right" aria-hidden="true">
+                <!-- Custom Isometric / Geometric Tech Diagram -->
+                <svg class="cover-illustration" viewBox="0 0 540 460" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="covGradCard" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#4e943f" />
+                      <stop offset="100%" stop-color="#0f472c" />
+                    </linearGradient>
+                    <linearGradient id="covGradPanel" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#133131" />
+                      <stop offset="100%" stop-color="#051314" />
+                    </linearGradient>
+                    <linearGradient id="covGradGlow" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#63A846" />
+                      <stop offset="100%" stop-color="#12613C" />
+                    </linearGradient>
+                    <radialGradient id="covHalo" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#63A846" stop-opacity="0.34" />
+                      <stop offset="100%" stop-color="#031416" stop-opacity="0" />
+                    </radialGradient>
+                    <filter id="covShadow" x="-15%" y="-15%" width="130%" height="140%">
+                      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000000" flood-opacity="0.55" />
+                    </filter>
+                  </defs>
+
+                  <!-- Back Halo -->
+                  <circle cx="280" cy="235" r="195" fill="url(#covHalo)" />
+
+                  <!-- Orbital Dashed Ring -->
+                  <ellipse cx="275" cy="235" rx="220" ry="155" transform="rotate(-12 275 235)" stroke="#63A846" stroke-opacity="0.28" stroke-width="1.5" stroke-dasharray="6 8" />
+
+                  <!-- Connecting Flow Paths -->
+                  <path d="M175 182 C230 140, 290 140, 340 165" stroke="#63A846" stroke-width="2.5" stroke-dasharray="5 5" opacity="0.85" />
+                  <path d="M350 285 C290 328, 225 322, 168 278" stroke="#85d263" stroke-width="2.5" opacity="0.8" />
+                  <polygon points="344,167 331,155 327,168" fill="#63A846" />
+                  <polygon points="164,274 176,286 181,273" fill="#85d263" />
+
+                  <!-- Browser Card (Left) -->
+                  <g filter="url(#covShadow)">
+                    <rect x="34" y="160" width="192" height="144" rx="20" fill="url(#covGradPanel)" stroke="#63A846" stroke-opacity="0.55" stroke-width="1.8" />
+                    <rect x="34" y="160" width="192" height="32" rx="20" fill="#123a2c" />
+                    <rect x="34" y="176" width="192" height="16" fill="#123a2c" />
+                    <circle cx="54" cy="176" r="4.5" fill="#63A846" />
+                    <circle cx="70" cy="176" r="4.5" fill="#398B42" />
+                    <circle cx="86" cy="176" r="4.5" fill="#1e5440" />
+                    <text x="108" y="180" fill="#C5D0CE" font-family="Inter, sans-serif" font-size="11" font-weight="600">BROWSER</text>
+                    <!-- Cookie Icon inside browser -->
+                    <circle cx="82" cy="236" r="24" fill="url(#covGradCard)" />
+                    <circle cx="74" cy="229" r="3" fill="#031416" opacity="0.7" />
+                    <circle cx="89" cy="231" r="2.6" fill="#031416" opacity="0.7" />
+                    <circle cx="79" cy="244" r="3.2" fill="#031416" opacity="0.7" />
+                    <circle cx="92" cy="244" r="2.2" fill="#031416" opacity="0.7" />
+                    <rect x="118" y="218" width="88" height="12" rx="6" fill="#1c4a3a" />
+                    <rect x="118" y="236" width="66" height="10" rx="5" fill="#398B42" opacity="0.8" />
+                    <rect x="118" y="252" width="76" height="10" rx="5" fill="#1c4a3a" />
+                    <text x="54" y="288" fill="#85d263" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">theme=dark</text>
+                  </g>
+
+                  <!-- PHP Server Rack Card (Right) -->
+                  <g filter="url(#covShadow)">
+                    <rect x="310" y="128" width="198" height="184" rx="22" fill="url(#covGradCard)" stroke="#a3e07b" stroke-opacity="0.35" stroke-width="1.5" />
+                    <text x="336" y="162" fill="#FFFFFF" font-family="Barlow Condensed, sans-serif" font-size="22" font-weight="700" letter-spacing="1">PHP SERVER</text>
+                    <!-- Server bars -->
+                    <rect x="334" y="180" width="150" height="32" rx="9" fill="#06201a" fill-opacity="0.65" />
+                    <circle cx="352" cy="196" r="5" fill="#85d263" />
+                    <rect x="366" y="191" width="78" height="10" rx="5" fill="#398B42" fill-opacity="0.7" />
+
+                    <rect x="334" y="220" width="150" height="32" rx="9" fill="#06201a" fill-opacity="0.65" />
+                    <circle cx="352" cy="236" r="5" fill="#63A846" />
+                    <rect x="366" y="231" width="96" height="10" rx="5" fill="#398B42" fill-opacity="0.7" />
+
+                    <rect x="334" y="260" width="150" height="32" rx="9" fill="#06201a" fill-opacity="0.65" />
+                    <circle cx="352" cy="276" r="5" fill="#a3e07b" />
+                    <text x="366" y="280" fill="#e5f7db" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">user_id = 15</text>
+                  </g>
+
+                  <!-- Floating Code Pill Top -->
+                  <g filter="url(#covShadow)">
+                    <rect x="195" y="64" width="146" height="44" rx="14" fill="#092420" stroke="#63A846" stroke-width="1.5" />
+                    <text x="268" y="91" text-anchor="middle" fill="#a3e07b" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600">PHPSESSID</text>
+                  </g>
+
+                  <!-- Floating Code Pill Bottom Left -->
+                  <g filter="url(#covShadow)">
+                    <rect x="108" y="346" width="136" height="42" rx="14" fill="#0a2923" stroke="#398B42" stroke-width="1.5" />
+                    <text x="176" y="372" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="13.5" font-weight="600">$_COOKIE</text>
+                  </g>
+
+                  <!-- Floating Code Pill Bottom Right -->
+                  <g filter="url(#covShadow)">
+                    <rect x="294" y="352" width="144" height="42" rx="14" fill="url(#covGradGlow)" />
+                    <text x="366" y="378" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="13.5" font-weight="600">$_SESSION</text>
+                  </g>
+
+                  <!-- Floating Mini Badge PHP -->
+                  <g filter="url(#covShadow)">
+                    <rect x="424" y="56" width="76" height="38" rx="12" fill="#0e3a2d" stroke="#85d263" stroke-opacity="0.7" stroke-width="1.4" />
+                    <text x="462" y="80" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, sans-serif" font-size="20" font-weight="800" letter-spacing="1">&lt;?php</text>
+                  </g>
+                </svg>
+              </div>
+            </div>
+          </section>
+
+          <!-- =========================================================
+               SLIDE 02 — THE PROBLEM: HTTP IS STATELESS
+               ========================================================= -->
+          <section class="slide" data-slide="2" data-topic="HTTP Stateless" aria-label="Slide 2: HTTP is Stateless">
+            <span class="deco-crosses pos-s2-cross" aria-hidden="true">&times; &times; &times; &times;</span>
+            <span class="deco-dots pos-s2-dots" aria-hidden="true"></span>
+
+            <div class="slide-inner">
+              <div class="slide-heading-row">
+                <div>
+                  <span class="section-pill">01 &middot; The Problem</span>
+                  <h2 class="slide-title">
+                    <span class="title-green">Why do we need</span>
+                    <span class="title-white">Sessions &amp; Cookies?</span>
+                  </h2>
+                </div>
+                <div class="stateless-badge">
+                  <span class="badge-label">KEY CONCEPT</span>
+                  <strong>HTTP is stateless</strong>
+                  <p>The server does not automatically remember previous requests.</p>
+                </div>
+              </div>
+
+              <!-- 4-Step Illustrated Sequence -->
+              <div class="sequence-grid">
+                <div class="seq-card">
+                  <div class="seq-num">01</div>
+                  <div class="seq-icon">
+                    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="6" y="10" width="36" height="28" rx="5"></rect>
+                      <line x1="6" y1="18" x2="42" y2="18"></line>
+                      <circle cx="12" cy="14" r="1.5" fill="currentColor"></circle>
+                      <circle cx="17" cy="14" r="1.5" fill="currentColor"></circle>
+                      <path d="M16 28h16"></path>
+                    </svg>
+                  </div>
+                  <h3>Open <code>login.php</code></h3>
+                  <div class="seq-arrow-row">
+                    <span class="mini-actor">Browser</span>
+                    <span class="flow-line">&rarr;</span>
+                    <span class="mini-actor srv">Server</span>
+                  </div>
+                  <p>First independent HTTP request arrives at the server.</p>
+                </div>
+
+                <div class="seq-card seq-card-accent">
+                  <div class="seq-num">02</div>
+                  <div class="seq-icon">
+                    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="24" cy="24" r="16"></circle>
+                      <polyline points="17 24.5 22 29.5 32 19"></polyline>
+                    </svg>
+                  </div>
+                  <h3>User Logs In</h3>
+                  <div class="seq-arrow-row">
+                    <span class="mini-actor">Browser</span>
+                    <span class="flow-line">&harr;</span>
+                    <span class="mini-actor srv">Server</span>
+                  </div>
+                  <p>Server checks email &amp; password: <strong>&ldquo;Login OK!&rdquo;</strong></p>
+                </div>
+
+                <div class="seq-card">
+                  <div class="seq-num">03</div>
+                  <div class="seq-icon">
+                    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="6" y="10" width="36" height="28" rx="5"></rect>
+                      <line x1="6" y1="18" x2="42" y2="18"></line>
+                      <rect x="13" y="24" width="10" height="8" rx="2"></rect>
+                      <line x1="27" y1="26" x2="36" y2="26"></line>
+                      <line x1="27" y1="31" x2="34" y2="31"></line>
+                    </svg>
+                  </div>
+                  <h3>Open <code>dashboard.php</code></h3>
+                  <div class="seq-arrow-row">
+                    <span class="mini-actor">Browser</span>
+                    <span class="flow-line">&rarr;</span>
+                    <span class="mini-actor srv">Server</span>
+                  </div>
+                  <p>User clicks a link to visit the next page.</p>
+                </div>
+
+                <div class="seq-card seq-card-warn">
+                  <div class="seq-num">04</div>
+                  <div class="seq-icon">
+                    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="24" cy="24" r="16"></circle>
+                      <path d="M19.5 19a4.5 4.5 0 0 1 8.5 2c0 3-4 3.5-4 6.5"></path>
+                      <circle cx="24" cy="33" r="1.4" fill="currentColor"></circle>
+                    </svg>
+                  </div>
+                  <h3>New HTTP Request</h3>
+                  <div class="seq-arrow-row">
+                    <span class="mini-actor">Browser</span>
+                    <span class="flow-line warn">?</span>
+                    <span class="mini-actor srv">Server</span>
+                  </div>
+                  <p>Every request is independent. Server asks: <strong>&ldquo;Who are you?&rdquo;</strong></p>
+                </div>
+              </div>
+
+              <!-- Highlighted Diagram Note + Big Question -->
+              <div class="bottom-callout-bar">
+                <div class="callout-chip">
+                  <span class="dot-live"></span>
+                  <span>Request #1 &ne; Request #2 &mdash; no built-in memory</span>
+                </div>
+                <div class="big-question">
+                  <span class="q-label">THE BIG QUESTION</span>
+                  <span class="q-text">How does the server recognize the user between requests?</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- =========================================================
+               SLIDE 03 — COOKIES
+               ========================================================= -->
+          <section class="slide" data-slide="3" data-topic="Cookies" aria-label="Slide 3: Meet Cookies">
+            <span class="deco-dots pos-s3-dots" aria-hidden="true"></span>
+            <span class="deco-crosses pos-bl-cross" aria-hidden="true">&times; &times; &times; &times;</span>
+
+            <div class="slide-inner">
+              <div class="split-2-asym">
+                <!-- Left Column: Title + Definition + Use Cases + Code -->
+                <div class="col-left">
+                  <span class="section-pill">02 &middot; Browser Storage</span>
+                  <h2 class="slide-title">
+                    <span class="title-green">Meet</span>
+                    <span class="title-white">Cookies</span>
+                  </h2>
+                  <p class="lead-copy">
+                    A <strong>cookie</strong> is a small piece of information stored directly in the user&rsquo;s <strong>browser</strong>.
+                  </p>
+
+                  <div class="usecase-strip">
+                    <span class="uc-chip">Preferred language</span>
+                    <span class="uc-chip">Theme preference</span>
+                    <span class="uc-chip">Small preferences</span>
+                  </div>
+
+                  <div class="code-card">
+                    <div class="code-card-head">
+                      <span class="code-dots"><i></i><i></i><i></i></span>
+                      <span>cookie_example.php</span>
+                    </div>
+                    <pre><code><span class="tok-fn">setcookie</span>(<span class="tok-str">"theme"</span>, <span class="tok-str">"dark"</span>, <span class="tok-fn">time</span>() <span class="tok-op">+</span> <span class="tok-num">3600</span>, <span class="tok-str">"/"</span>);</code></pre>
+                  </div>
+
+                  <div class="param-grid">
+                    <div class="param-item">
+                      <code>"theme"</code>
+                      <span>Cookie name</span>
+                    </div>
+                    <div class="param-item">
+                      <code>"dark"</code>
+                      <span>Cookie value</span>
+                    </div>
+                    <div class="param-item">
+                      <code>time() + 3600</code>
+                      <span>Expires in 1 hour</span>
+                    </div>
+                    <div class="param-item">
+                      <code>"/"</code>
+                      <span>Whole website</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right Column: Visual 4-step Flow Diagram -->
+                <div class="col-right">
+                  <div class="glass-panel flow-vertical-panel">
+                    <div class="panel-heading">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#85d263" stroke-width="2.2">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <circle cx="9" cy="10" r="1.1" fill="#85d263"></circle>
+                        <circle cx="14" cy="9" r="1" fill="#85d263"></circle>
+                        <circle cx="11" cy="14" r="1.2" fill="#85d263"></circle>
+                        <circle cx="15" cy="14" r="0.9" fill="#85d263"></circle>
+                      </svg>
+                      <span>How a Cookie Travels</span>
+                    </div>
+
+                    <div class="vflow-steps">
+                      <div class="vflow-step">
+                        <span class="vflow-num">1</span>
+                        <div class="vflow-body">
+                          <strong>Browser sends a request</strong>
+                          <span>e.g. asks for <code>index.php</code></span>
+                        </div>
+                        <span class="vflow-tag">&rarr;</span>
+                      </div>
+                      <div class="vflow-step is-highlight">
+                        <span class="vflow-num">2</span>
+                        <div class="vflow-body">
+                          <strong>PHP responds with <code>Set-Cookie</code></strong>
+                          <span><code>Set-Cookie: theme=dark</code></span>
+                        </div>
+                        <span class="vflow-tag">&larr;</span>
+                      </div>
+                      <div class="vflow-step">
+                        <span class="vflow-num">3</span>
+                        <div class="vflow-body">
+                          <strong>Browser stores the cookie</strong>
+                          <span>Saved locally until it expires</span>
+                        </div>
+                        <span class="vflow-tag">&#9679;</span>
+                      </div>
+                      <div class="vflow-step is-highlight">
+                        <span class="vflow-num">4</span>
+                        <div class="vflow-body">
+                          <strong>Sent automatically later</strong>
+                          <span>Included in future matching requests</span>
+                        </div>
+                        <span class="vflow-tag">&rarr;</span>
+                      </div>
+                    </div>
+
+                    <div class="important-note">
+                      <strong>Important:</strong> The cookie is available in <code>$_COOKIE</code> on a <em>subsequent</em> request &mdash; not immediately in the same request where it was created.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- =========================================================
+               SLIDE 04 — SESSIONS
+               ========================================================= -->
+          <section class="slide" data-slide="4" data-topic="Sessions" aria-label="Slide 4: Meet Sessions">
+            <span class="deco-crosses pos-tl-cross" aria-hidden="true">&times; &times; &times; &times;</span>
+            <span class="deco-dots pos-s4-dots" aria-hidden="true"></span>
+
+            <div class="slide-inner slide-center-stack">
+              <div class="center-header">
+                <span class="section-pill">03 &middot; Server Storage</span>
+                <h2 class="slide-title">
+                  <span class="title-green">Meet</span>
+                  <span class="title-white">Sessions</span>
+                </h2>
+                <p class="lead-copy center-lead">
+                  A <strong>session</strong> allows PHP to store information about a particular user on the <strong>server</strong>.
+                </p>
+              </div>
+
+              <!-- Hero Horizontal Flow Diagram -->
+              <div class="hero-flow-diagram" aria-label="Diagram: Browser sends Session ID to PHP Server to locate Session Data">
+                <div class="flow-node">
+                  <div class="node-circle">
+                    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="6" y="10" width="36" height="28" rx="5"></rect>
+                      <line x1="6" y1="18" x2="42" y2="18"></line>
+                      <circle cx="13" cy="14" r="1.5" fill="currentColor"></circle>
+                      <circle cx="18" cy="14" r="1.5" fill="currentColor"></circle>
+                      <rect x="13" y="24" width="22" height="8" rx="2"></rect>
+                    </svg>
+                  </div>
+                  <h3>Browser</h3>
+                  <p>Holds only the ID<br /><span class="mono-pill">PHPSESSID</span></p>
+                </div>
+
+                <div class="flow-connector">
+                  <span class="conn-label">Session ID</span>
+                  <div class="conn-line">
+                    <span class="conn-arrow">&rarr;</span>
+                  </div>
+                  <span class="conn-sub">sent each request</span>
+                </div>
+
+                <div class="flow-node node-accent">
+                  <div class="node-circle">
+                    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="8" y="8" width="32" height="12" rx="3"></rect>
+                      <rect x="8" y="28" width="32" height="12" rx="3"></rect>
+                      <circle cx="15" cy="14" r="1.6" fill="currentColor"></circle>
+                      <circle cx="15" cy="34" r="1.6" fill="currentColor"></circle>
+                      <line x1="22" y1="14" x2="34" y2="14"></line>
+                      <line x1="22" y1="34" x2="34" y2="34"></line>
+                    </svg>
+                  </div>
+                  <h3>PHP Server</h3>
+                  <p>Matches the ID<br />to the right user</p>
+                </div>
+
+                <div class="flow-connector">
+                  <span class="conn-label">Lookup</span>
+                  <div class="conn-line">
+                    <span class="conn-arrow">&rarr;</span>
+                  </div>
+                  <span class="conn-sub">server-side only</span>
+                </div>
+
+                <div class="flow-node node-dark-card">
+                  <div class="node-circle">
+                    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                      <ellipse cx="24" cy="13" rx="14" ry="5"></ellipse>
+                      <path d="M10 13v11c0 2.8 6.3 5 14 5s14-2.2 14-5V13"></path>
+                      <path d="M10 24v11c0 2.8 6.3 5 14 5s14-2.2 14-5V24"></path>
+                    </svg>
+                  </div>
+                  <h3>Session Data</h3>
+                  <p><code>user_id =&gt; 15</code><br /><code>username =&gt; 'Salma'</code></p>
+                </div>
+              </div>
+
+              <!-- Bottom 2-column Key Explanations -->
+              <div class="two-mini-cards">
+                <div class="mini-info-card">
+                  <span class="mini-info-tag">HOW THE ID TRAVELS</span>
+                  <p>PHP commonly uses a cookie named <code>PHPSESSID</code> to carry the session ID between the browser and the server.</p>
+                </div>
+                <div class="mini-info-card mini-info-green">
+                  <span class="mini-info-tag">THE KEY DISTINCTION</span>
+                  <p><strong>Session data stays on the server.</strong> The browser normally holds only the session identifier.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- =========================================================
+               SLIDE 05 — SESSIONS VS COOKIES
+               ========================================================= -->
+          <section class="slide" data-slide="5" data-topic="Comparison" aria-label="Slide 5: Sessions vs Cookies">
+            <span class="deco-crosses pos-tr-cross" aria-hidden="true">&times; &times; &times; &times;</span>
+            <span class="deco-dots pos-s5-dots" aria-hidden="true"></span>
+
+            <div class="slide-inner">
+              <div class="center-header compact-head">
+                <span class="section-pill">04 &middot; Side by Side</span>
+                <h2 class="slide-title">
+                  <span class="title-green">What&rsquo;s the</span>
+                  <span class="title-white">Difference?</span>
+                </h2>
+              </div>
+
+              <div class="vs-layout">
+                <!-- COOKIE Card -->
+                <article class="vs-card vs-cookie">
+                  <div class="vs-card-top">
+                    <div class="vs-icon">
+                      <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <circle cx="18" cy="18" r="13"></circle>
+                        <circle cx="13" cy="15" r="1.6" fill="currentColor"></circle>
+                        <circle cx="21" cy="13" r="1.4" fill="currentColor"></circle>
+                        <circle cx="16" cy="22" r="1.7" fill="currentColor"></circle>
+                        <circle cx="23" cy="21" r="1.3" fill="currentColor"></circle>
+                      </svg>
+                    </div>
+                    <div>
+                      <span class="vs-where">CLIENT-SIDE</span>
+                      <h3>COOKIE</h3>
+                    </div>
+                  </div>
+                  <ul class="vs-list">
+                    <li>Stored in the <strong>user&rsquo;s browser</strong>.</li>
+                    <li>Contains the <strong>actual cookie data</strong>.</li>
+                    <li>Can have an <strong>expiration date</strong>.</li>
+                    <li>Useful for preferences and small pieces of information.</li>
+                  </ul>
+                  <div class="vs-storage-chip">
+                    <span class="st-label">Browser holds:</span>
+                    <code>theme = "dark"</code>
+                  </div>
+                </article>
+
+                <!-- Center Visual Diagram: Browser vs Server -->
+                <div class="vs-middle-diagram" aria-hidden="true">
+                  <div class="vs-badge">VS</div>
+                  <div class="storage-compare-box">
+                    <div class="sc-zone sc-browser">
+                      <span class="sc-title">BROWSER</span>
+                      <span class="sc-pill">Cookie data</span>
+                      <span class="sc-pill outline">PHPSESSID</span>
+                    </div>
+                    <div class="sc-divider">
+                      <span>HTTP</span>
+                    </div>
+                    <div class="sc-zone sc-server">
+                      <span class="sc-title">SERVER</span>
+                      <span class="sc-pill bright">Session data</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- SESSION Card -->
+                <article class="vs-card vs-session">
+                  <div class="vs-card-top">
+                    <div class="vs-icon">
+                      <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                        <rect x="6" y="7" width="24" height="9" rx="2.5"></rect>
+                        <rect x="6" y="20" width="24" height="9" rx="2.5"></rect>
+                        <circle cx="11.5" cy="11.5" r="1.4" fill="currentColor"></circle>
+                        <circle cx="11.5" cy="24.5" r="1.4" fill="currentColor"></circle>
+                        <line x1="16" y1="11.5" x2="25" y2="11.5"></line>
+                        <line x1="16" y1="24.5" x2="25" y2="24.5"></line>
+                      </svg>
+                    </div>
+                    <div>
+                      <span class="vs-where">SERVER-SIDE</span>
+                      <h3>SESSION</h3>
+                    </div>
+                  </div>
+                  <ul class="vs-list">
+                    <li>Data stored on the <strong>server</strong>.</li>
+                    <li>Browser carries a <strong>session ID</strong> (often via a cookie).</li>
+                    <li>Commonly used to maintain <strong>login state</strong>.</li>
+                    <li>Usually controlled by the application&rsquo;s session configuration.</li>
+                  </ul>
+                  <div class="vs-storage-chip bright">
+                    <span class="st-label">Server holds:</span>
+                    <code>user_id = 15</code>
+                  </div>
+                </article>
+              </div>
+
+              <div class="takeaway-banner">
+                <strong>Takeaway:</strong> Cookies store information in the browser. Sessions store information on the server.
+              </div>
+            </div>
+          </section>
+
+          <!-- =========================================================
+               SLIDE 06 — PHP SESSIONS IN PRACTICE
+               ========================================================= -->
+          <section class="slide" data-slide="6" data-topic="Sessions Code" aria-label="Slide 6: Working with Sessions in PHP">
+            <span class="deco-crosses pos-tl-cross" aria-hidden="true">&times; &times; &times; &times;</span>
+            <span class="deco-dots pos-tr-dots" aria-hidden="true"></span>
+
+            <div class="slide-inner">
+              <div class="center-header compact-head">
+                <span class="section-pill">05 &middot; PHP Practice</span>
+                <h2 class="slide-title">
+                  <span class="title-green">Working with</span>
+                  <span class="title-white">Sessions in PHP</span>
+                </h2>
+              </div>
+
+              <!-- 3-Column Workflow echoing Reference PDF Page 4 -->
+              <div class="practice-3-grid">
+                <div class="practice-card">
+                  <div class="practice-top">
+                    <span class="practice-step-num">STEP 1</span>
+                    <span class="practice-arrow-icon">&rarr;</span>
+                  </div>
+                  <h3>START A SESSION</h3>
+                  <div class="code-card code-large">
+                    <pre><code><span class="tok-fn">session_start</span>();</code></pre>
+                  </div>
+                  <p>Starts a new session or resumes an existing one.</p>
+                  <div class="inline-tip">
+                    Call this <strong>before</strong> sending any HTML output to the browser.
+                  </div>
+                </div>
+
+                <div class="practice-card practice-card-mid">
+                  <div class="practice-top">
+                    <span class="practice-step-num">STEP 2</span>
+                    <span class="practice-arrow-icon">&rarr;</span>
+                  </div>
+                  <h3>STORE INFORMATION</h3>
+                  <div class="code-card code-large">
+                    <pre><code><span class="tok-var">$_SESSION</span>[<span class="tok-str">'username'</span>] <span class="tok-op">=</span> <span class="tok-str">'Salma'</span>;</code></pre>
+                  </div>
+                  <p><code>$_SESSION</code> is a PHP superglobal array that stores session data on the server.</p>
+                  <div class="inline-tip">
+                    Use clear key names like <code>'username'</code> or <code>'user_id'</code>.
+                  </div>
+                </div>
+
+                <div class="practice-card">
+                  <div class="practice-top">
+                    <span class="practice-step-num">STEP 3</span>
+                    <span class="practice-arrow-icon">&#10003;</span>
+                  </div>
+                  <h3>READ INFORMATION</h3>
+                  <div class="code-card code-large">
+                    <pre><code><span class="tok-kw">echo</span> <span class="tok-var">$_SESSION</span>[<span class="tok-str">'username'</span>];</code></pre>
+                  </div>
+                  <p>Access the data stored earlier in the same session, even on another page.</p>
+                  <div class="inline-tip">
+                    Output: <code>Salma</code> (remember <code>session_start()</code> first!).
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- =========================================================
+               SLIDE 07 — PHP COOKIES IN PRACTICE
+               ========================================================= -->
+          <section class="slide" data-slide="7" data-topic="Cookies Code" aria-label="Slide 7: Working with Cookies in PHP">
+            <span class="deco-crosses pos-tr-cross" aria-hidden="true">&times; &times; &times; &times;</span>
+            <span class="deco-dots pos-s7-dots" aria-hidden="true"></span>
+
+            <div class="slide-inner">
+              <div class="split-2-even">
+                <!-- Left Column: Two Operations -->
+                <div class="col-stack">
+                  <div>
+                    <span class="section-pill">06 &middot; PHP Practice</span>
+                    <h2 class="slide-title slide-title-stacked">
+                      <span class="title-green">Working with</span>
+                      <span class="title-white">Cookies in PHP</span>
+                    </h2>
+                  </div>
+
+                  <div class="op-block">
+                    <div class="op-label"><span class="op-num">1</span> CREATE A COOKIE</div>
+                    <div class="code-card code-large">
+                      <pre><code><span class="tok-fn">setcookie</span>(<span class="tok-str">"theme"</span>, <span class="tok-str">"dark"</span>, <span class="tok-fn">time</span>() <span class="tok-op">+</span> <span class="tok-num">3600</span>, <span class="tok-str">"/"</span>);</code></pre>
+                    </div>
+                  </div>
+
+                  <div class="op-block">
+                    <div class="op-label"><span class="op-num">2</span> READ A COOKIE</div>
+                    <div class="code-card code-large">
+                      <pre><code><span class="tok-var">$theme</span> <span class="tok-op">=</span> <span class="tok-var">$_COOKIE</span>[<span class="tok-str">'theme'</span>] <span class="tok-op">??</span> <span class="tok-str">'light'</span>;</code></pre>
+                    </div>
+                    <p class="op-desc">
+                      If the browser sends the cookie, PHP reads it using <code>$_COOKIE</code>. Otherwise, <code>??</code> gives us <code>'light'</code> as the default value.
+                    </p>
+                  </div>
+
+                  <div class="important-note note-bar">
+                    <strong>Important:</strong> <code>setcookie()</code> sends an HTTP response header, so it must be called <strong>before</strong> any HTML output.
+                  </div>
+                </div>
+
+                <!-- Right Column: Visual Before / After Browser Illustration -->
+                <div class="col-visual">
+                  <div class="before-after-panel">
+                    <span class="panel-mini-tag">BROWSER COOKIE STORAGE</span>
+
+                    <!-- BEFORE -->
+                    <div class="ba-card ba-before">
+                      <div class="ba-head">
+                        <span class="ba-pill">BEFORE</span>
+                        <span class="ba-req">First Request</span>
+                      </div>
+                      <div class="ba-browser-window">
+                        <div class="ba-bar">
+                          <i></i><i></i><i></i>
+                          <span>Cookies: (empty)</span>
+                        </div>
+                        <div class="ba-content">
+                          <div class="ba-preview light-preview">
+                            <span class="preview-sun">&#9728;</span>
+                            <div>
+                              <strong>Light Mode</strong>
+                              <small><code>$theme = 'light'</code> (default)</small>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="ba-transition">
+                      <span class="ba-arrow">&darr;</span>
+                      <code>Set-Cookie: theme=dark</code>
+                    </div>
+
+                    <!-- AFTER -->
+                    <div class="ba-card ba-after">
+                      <div class="ba-head">
+                        <span class="ba-pill active">AFTER</span>
+                        <span class="ba-req">Next Request</span>
+                      </div>
+                      <div class="ba-browser-window">
+                        <div class="ba-bar bar-dark">
+                          <i></i><i></i><i></i>
+                          <span>Cookie: theme=dark</span>
+                        </div>
+                        <div class="ba-content">
+                          <div class="ba-preview dark-preview">
+                            <span class="preview-moon">&#9790;</span>
+                            <div>
+                              <strong>Dark Mode</strong>
+                              <small><code>$theme = 'dark'</code> (from browser)</small>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- =========================================================
+               SLIDE 08 — REAL-WORLD EXAMPLES
+               ========================================================= -->
+          <section class="slide" data-slide="8" data-topic="Real-World Uses" aria-label="Slide 8: Real-World Examples">
+            <span class="deco-dots pos-tr-dots" aria-hidden="true"></span>
+            <span class="deco-crosses pos-bl-cross" aria-hidden="true">&times; &times; &times; &times;</span>
+
+            <div class="slide-inner">
+              <div class="center-header compact-head">
+                <span class="section-pill">07 &middot; Real-World Examples</span>
+                <h2 class="slide-title">
+                  <span class="title-green">Where Do We</span>
+                  <span class="title-white">Use Them?</span>
+                </h2>
+              </div>
+
+              <div class="usecases-2-grid">
+                <!-- CARD 1: USER LOGIN -->
+                <article class="rw-card rw-login">
+                  <div class="rw-header">
+                    <div class="rw-icon-box">
+                      <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="8" y="18" width="24" height="16" rx="4"></rect>
+                        <path d="M13 18v-5a7 7 0 0 1 14 0v5"></path>
+                        <circle cx="20" cy="26" r="2.2" fill="currentColor"></circle>
+                      </svg>
+                    </div>
+                    <div>
+                      <span class="rw-kicker">CASE 01</span>
+                      <h3>USER LOGIN</h3>
+                    </div>
+                  </div>
+
+                  <ol class="rw-steps">
+                    <li>User enters their <strong>email and password</strong>.</li>
+                    <li>PHP checks the submitted credentials.</li>
+                    <li>After verification, PHP stores the <strong>user&rsquo;s ID</strong> in <code>$_SESSION</code>.</li>
+                    <li>User navigates between pages <strong>without logging in again</strong>.</li>
+                  </ol>
+
+                  <div class="code-card code-large">
+                    <div class="code-card-head">
+                      <span class="code-dots"><i></i><i></i><i></i></span>
+                      <span>login.php</span>
+                    </div>
+                    <pre><code><span class="tok-var">$_SESSION</span>[<span class="tok-str">'user_id'</span>] <span class="tok-op">=</span> <span class="tok-num">15</span>;</code></pre>
+                  </div>
+                </article>
+
+                <!-- CARD 2: SHOPPING CART -->
+                <article class="rw-card rw-cart">
+                  <div class="rw-header">
+                    <div class="rw-icon-box">
+                      <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="15" cy="32" r="2.4"></circle>
+                        <circle cx="29" cy="32" r="2.4"></circle>
+                        <path d="M6 8h5l3.2 16h16l3.2-11H12.5"></path>
+                      </svg>
+                    </div>
+                    <div>
+                      <span class="rw-kicker">CASE 02</span>
+                      <h3>SHOPPING CART</h3>
+                    </div>
+                  </div>
+
+                  <p class="rw-desc">
+                    A session can store the <strong>product IDs</strong> a visitor has added to their cart while browsing the store.
+                  </p>
+
+                  <!-- Visual Cart Items Representation -->
+                  <div class="cart-visual" aria-hidden="true">
+                    <div class="cart-item">
+                      <span class="ci-id">#1</span>
+                      <span>Keyboard</span>
+                    </div>
+                    <div class="cart-item">
+                      <span class="ci-id">#5</span>
+                      <span>USB-C Hub</span>
+                    </div>
+                    <div class="cart-item">
+                      <span class="ci-id">#8</span>
+                      <span>Mouse Pad</span>
+                    </div>
+                  </div>
+
+                  <div class="code-card code-large">
+                    <div class="code-card-head">
+                      <span class="code-dots"><i></i><i></i><i></i></span>
+                      <span>cart.php</span>
+                    </div>
+                    <pre><code><span class="tok-var">$_SESSION</span>[<span class="tok-str">'cart'</span>] <span class="tok-op">=</span> [<span class="tok-num">1</span>, <span class="tok-num">5</span>, <span class="tok-num">8</span>];</code></pre>
+                  </div>
+
+                  <p class="rw-footnote">
+                    <strong>Note:</strong> Persistent shopping carts (saved across devices or weeks) can also be stored in a <strong>database</strong>.
+                  </p>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <!-- =========================================================
+               SLIDE 09 — SECURITY BEST PRACTICES
+               ========================================================= -->
+          <section class="slide" data-slide="9" data-topic="Security" aria-label="Slide 9: Security Best Practices">
+            <span class="deco-crosses pos-tl-cross" aria-hidden="true">&times; &times; &times; &times;</span>
+            <span class="deco-dots pos-tr-dots" aria-hidden="true"></span>
+
+            <div class="slide-inner">
+              <div class="center-header compact-head">
+                <span class="section-pill">08 &middot; Stay Safe</span>
+                <h2 class="slide-title">
+                  <span class="title-green">Security</span>
+                  <span class="title-white">Matters</span>
+                </h2>
+              </div>
+
+              <!-- Balanced 3 + 2 Bento Grid for Maximum Readability -->
+              <div class="security-top-row">
+                <div class="sec-card">
+                  <div class="sec-badge">01</div>
+                  <h3>HttpOnly</h3>
+                  <p>Prevents JavaScript from directly reading the cookie (helps protect against XSS theft).</p>
+                </div>
+
+                <div class="sec-card">
+                  <div class="sec-badge">02</div>
+                  <h3>Secure</h3>
+                  <p>Ensures the cookie is sent <strong>only over HTTPS</strong>, never over unencrypted HTTP.</p>
+                </div>
+
+                <div class="sec-card">
+                  <div class="sec-badge">03</div>
+                  <h3>SameSite</h3>
+                  <p>Helps limit cookies sent with cross-site requests and reduces some <strong>CSRF</strong> risks.</p>
+                </div>
+              </div>
+
+              <div class="security-bottom-row">
+                <div class="sec-card sec-card-wide">
+                  <div class="sec-wide-head">
+                    <span class="sec-badge">04</span>
+                    <h3>Regenerate Session ID</h3>
+                  </div>
+                  <div class="code-card code-compact">
+                    <pre><code><span class="tok-fn">session_regenerate_id</span>(<span class="tok-kw">true</span>);</code></pre>
+                  </div>
+                  <p>Regenerate the session ID after successful login to reduce <strong>session fixation</strong> risks.</p>
+                </div>
+
+                <div class="sec-card sec-card-wide">
+                  <div class="sec-wide-head">
+                    <span class="sec-badge">05</span>
+                    <h3>Password Hashing</h3>
+                    <span class="sec-sub-pill">Auth Practice</span>
+                  </div>
+                  <div class="code-card code-compact">
+                    <pre><code><span class="tok-fn">password_hash</span>(<span class="tok-var">$password</span>, <span class="tok-kw">PASSWORD_DEFAULT</span>);</code></pre>
+                  </div>
+                  <p>Never store plain-text passwords. Save hashes in the database and check with <code>password_verify()</code>. <em>(Related to authentication, not a session/cookie function.)</em></p>
+                </div>
+              </div>
+
+              <div class="security-warning">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                  <line x1="12" y1="9" x2="12" y2="13"></line>
+                  <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+                <span><strong>Rule of thumb:</strong> Never store passwords or sensitive personal information directly in cookies.</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- =========================================================
+               SLIDE 10 — FINAL RECAP / THANK YOU
+               ========================================================= -->
+          <section class="slide" data-slide="10" data-topic="Recap" aria-label="Slide 10: Final Recap and Thank You">
+            <span class="deco-crosses pos-cover-cross" aria-hidden="true">&times; &times; &times; &times;</span>
+            <span class="deco-dots pos-s10-dots" aria-hidden="true"></span>
+
+            <div class="recap-layout">
+              <div class="recap-left">
+                <span class="section-pill">09 &middot; Final Recap</span>
+                <h2 class="recap-title">
+                  <span class="title-green">REMEMBER</span>
+                  <span class="title-white">THE DIFFERENCE</span>
+                </h2>
+
+                <ul class="recap-points">
+                  <li>
+                    <span class="recap-num">1</span>
+                    <span><strong>HTTP is stateless</strong> &mdash; it does not automatically remember previous requests.</span>
+                  </li>
+                  <li>
+                    <span class="recap-num">2</span>
+                    <span><strong>Cookies</strong> store information in the <strong>browser</strong>.</span>
+                  </li>
+                  <li>
+                    <span class="recap-num">3</span>
+                    <span><strong>Sessions</strong> store information on the <strong>server</strong> and use a session ID to identify the user&rsquo;s session.</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="recap-right">
+                <div class="thankyou-card">
+                  <div class="ty-circle" aria-hidden="true">
+                    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 25l8 8 16-18"></path>
+                    </svg>
+                  </div>
+                  <div class="ty-title">THANK YOU!</div>
+                  <p class="ty-sub">Any questions?</p>
+                  <span class="pill-badge ty-pill">PHP &middot; Sessions &amp; Cookies</span>
+                  <button type="button" class="ty-restart-btn" id="restartBtn">
+                    &larr; Back to Slide 01
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <!-- Presenter Notes Drawer (Hidden by default, toggle via button or N key) -->
+        <aside class="notes-panel" id="notesPanel" aria-label="Presenter Notes" hidden>
+          <div class="notes-header">
+            <div class="notes-title-wrap">
+              <span class="notes-dot" aria-hidden="true"></span>
+              <strong>Presenter Notes</strong>
+              <span class="notes-slide-tag" id="notesSlideTag">Slide 01 / 10</span>
+            </div>
+            <div class="notes-header-right">
+              <span class="notes-hint">Shortcut: <kbd>N</kbd></span>
+              <button type="button" class="notes-close-btn" id="notesCloseBtn" aria-label="Close presenter notes">&times;</button>
+            </div>
+          </div>
+          <div class="notes-body" id="notesBody">
+            <!-- Populated dynamically by script.js -->
+          </div>
+        </aside>
+
+        <!-- Bottom Navigation Footer -->
+        <footer class="deck-footer">
+          <div class="progress-bar-track" aria-hidden="true">
+            <div class="progress-bar-fill" id="progressBarFill"></div>
+          </div>
+
+          <div class="footer-controls">
+            <div class="counter-group">
+              <span class="slide-counter" id="slideCounter" aria-live="polite">01 / 10</span>
+              <span class="keyboard-tip" aria-hidden="true">&larr; &rarr; / Space &middot; N Notes</span>
+            </div>
+
+            <nav class="slide-dots" id="slideDots" aria-label="Slide navigation indicators">
+              <!-- Generated by script.js -->
+            </nav>
+
+            <div class="nav-buttons">
+              <button type="button" class="nav-btn" id="prevBtn" aria-label="Previous slide">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+                <span>Previous</span>
+              </button>
+              <button type="button" class="nav-btn nav-btn-primary" id="nextBtn" aria-label="Next slide">
+                <span>Next</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
